@@ -1,0 +1,14 @@
+
+[project]
+name = "two-stage-recommendation-system"
+version = "0.1.0"
+description = "A two-stage movie recommendation system using neural candidate retrieval and learning-to-rank."
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

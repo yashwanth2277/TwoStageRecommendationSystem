@@ -1,0 +1,62 @@
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+
+# Raw and processed datasets
+data/raw/*
+data/processed/*
+data/splits/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/splits/.gitkeep
+
+# Model artifacts
+artifacts/*
+!artifacts/models/
+!artifacts/embeddings/
+!artifacts/indexes/
+!artifacts/metadata/
+artifacts/models/*
+artifacts/embeddings/*
+artifacts/indexes/*
+artifacts/metadata/*
+!artifacts/models/.gitkeep
+!artifacts/embeddings/.gitkeep
+!artifacts/indexes/.gitkeep
+!artifacts/metadata/.gitkeep
+
+# Experiment outputs
+experiments/results/*
+experiments/reports/*
+!experiments/results/.gitkeep
+!experiments/reports/.gitkeep
+
+# Logs
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+
+# Temporary files
+tmp/
+temp/
