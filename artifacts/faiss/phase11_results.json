@@ -1,0 +1,19 @@
+{
+    "index_type": "IndexFlatIP",
+    "embedding_dimension": 32,
+    "indexed_movies": 3883,
+    "retrieval_method": "BPR inner-product",
+    "search_k": 100,
+    "recommendation_k": 20,
+    "seen_item_filtering": true,
+    "validation_users": 5778,
+    "recall_at_20": 0.09410643952001108,
+    "hr_at_20": 0.39321564555209415,
+    "ndcg_at_20": 0.0689466892689655,
+    "faiss_total_seconds": 2.124923048000028,
+    "brute_force_total_seconds": 4.87291923600003,
+    "faiss_avg_ms": 0.36776099826930214,
+    "brute_force_avg_ms": 0.8433574309449688,
+    "speedup": 2.2932215077559674,
+    "ranking_verification": true
+}
