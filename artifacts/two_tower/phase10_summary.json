@@ -1,0 +1,85 @@
+{
+    "phase": 10,
+    "name": "Two-Tower Optimization",
+    "status": "completed",
+    "best_retrieval_model": "Item-CF",
+    "best_neural_retrieval_experiment": "BPR Two-Tower",
+    "test_set_used": false,
+    "conclusions": [
+        "Baseline Two-Tower classification AUC did not translate into strong full-catalogue retrieval.",
+        "BPR pairwise training substantially improved Two-Tower retrieval.",
+        "Item-CF remained the strongest model across the evaluated validation metrics.",
+        "BPR was competitive with Popularity but did not consistently outperform it.",
+        "Validation metrics were used for model comparison and selection."
+    ],
+    "comparison": {
+        "K10": {
+            "Popularity": {
+                "Recall@10": 0.0489875934,
+                "HR@10": 0.2583939079,
+                "NDCG@10": 0.0582348437,
+                "MRR@10": 0.112747724,
+                "Precision@10": 0.0449463482,
+                "Coverage@10": 0.0316765388
+            },
+            "Item-CF": {
+                "Recall@10": 0.0848146656,
+                "HR@10": 0.3502942195,
+                "NDCG@10": 0.0874516939,
+                "MRR@10": 0.1528783234,
+                "Precision@10": 0.0608168917,
+                "Coverage@10": 0.1066185939
+            },
+            "Baseline Two-Tower": {
+                "Recall@10": 0.006341713730808171,
+                "HR@10": 0.056420906888196606,
+                "NDCG@10": 0.007687985740247031,
+                "MRR@10": 0.019046039438043595,
+                "Precision@10": 0.006334371754932503,
+                "Coverage@10": 0.035539531290239505
+            },
+            "BPR Two-Tower": {
+                "Recall@10": 0.048071006611850826,
+                "HR@10": 0.26410522672204917,
+                "NDCG@10": 0.05661532473201454,
+                "MRR@10": 0.11184899481888058,
+                "Precision@10": 0.04402907580477674,
+                "Coverage@10": 0.029616276075199587
+            }
+        },
+        "K20": {
+            "Popularity": {
+                "Recall@20": 0.0958045778,
+                "HR@20": 0.3940809969,
+                "NDCG@20": 0.0710012366,
+                "MRR@20": 0.121962574,
+                "Precision@20": 0.0401349948,
+                "Coverage@20": 0.0479011074
+            },
+            "Item-CF": {
+                "Recall@20": 0.1377148484,
+                "HR@20": 0.4806161301,
+                "NDCG@20": 0.1021366331,
+                "MRR@20": 0.1617569011,
+                "Precision@20": 0.0514624438,
+                "Coverage@20": 0.142415658
+            },
+            "Baseline Two-Tower": {
+                "Recall@20": 0.013252755770498802,
+                "HR@20": 0.10211145725164417,
+                "NDCG@20": 0.01009649705578077,
+                "MRR@20": 0.02220052360164931,
+                "Precision@20": 0.00661993769470405,
+                "Coverage@20": 0.0638681431882565
+            },
+            "BPR Two-Tower": {
+                "Recall@20": 0.09437169612513777,
+                "HR@20": 0.3944271374177916,
+                "NDCG@20": 0.06930437004983825,
+                "MRR@20": 0.12070076046979607,
+                "Precision@20": 0.039373485635167876,
+                "Coverage@20": 0.046613443214009787
+            }
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "experiment": "two_tower_baseline",
+    "embedding_dim": 32,
+    "hidden_units": [
+        64,
+        32
+    ],
+    "learning_rate": 0.001,
+    "batch_size": 512,
+    "max_epochs": 5,
+    "best_epoch": 3,
+    "train_auc": 0.8952734470367432,
+    "validation_auc": 0.8836004734039307,
+    "train_loss": 0.30742695927619934,
+    "validation_loss": 0.35809293389320374
+}
