@@ -6,13 +6,20 @@ description = "A two-stage movie recommendation system using neural candidate re
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "faiss-cpu>=1.16.0",
+    "fastapi>=0.165.0",
     "lightgbm>=4.7.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
     "tensorflow>=2.21.0",
+    "uvicorn>=0.55.0",
 ]
 
 [dependency-groups]
-dev = []
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = [".", "src"]
