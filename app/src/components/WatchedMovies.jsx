@@ -7,6 +7,29 @@ import './WatchedMovies.css'
 const API_URL = 'http://127.0.0.1:8000'
 const PROFILE_STORAGE_KEY = 'cinematch_profile_id'
 
+
+
+const backgroundPosters = [
+  {
+    title: 'Guardians of the Galaxy Vol. 3',
+    image:
+      'https://image.tmdb.org/t/p/w500/r2J02Z2OpNTctfOSN1Ydgii51I3.jpg',
+    className: 'watched-bg-poster-one',
+  },
+  {
+    title: 'Avatar: The Way of Water',
+    image:
+      'https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg',
+    className: 'watched-bg-poster-two',
+  },
+  {
+    title: 'The Super Mario Bros. Movie',
+    image:
+      'https://image.tmdb.org/t/p/w500/qNBAXBIQlnOThrVvA6mA2B5ggV6.jpg',
+    className: 'watched-bg-poster-three',
+  },
+]
+
 function WatchedMovies() {
   const [ratings, setRatings] = useState([])
   const [selectedMovie, setSelectedMovie] = useState(null)
@@ -80,6 +103,24 @@ function WatchedMovies() {
 
   return (
     <section className="watched-section" id="watched">
+      {/* Cinematic poster background */}
+      <div
+        className="watched-poster-background"
+        aria-hidden="true"
+      >
+        {backgroundPosters.map((poster) => (
+          <img
+            key={poster.title}
+            src={poster.image}
+            alt=""
+            className={`watched-bg-poster ${poster.className}`}
+          />
+        ))}
+
+        <div className="watched-poster-shade" />
+      </div>
+
+      {/* Page content */}
       <div className="watched-header">
         <div>
           <span className="watched-eyebrow">

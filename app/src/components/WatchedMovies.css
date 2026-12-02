@@ -1,15 +1,198 @@
 
+/* =========================================
+   WATCHED MOVIES SECTION
+========================================= */
+
 .watched-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
   padding: 70px 7%;
-  background: #0b0b12;
+
   color: #f5f5f7;
+
+  background:
+    radial-gradient(
+      ellipse at 10% 15%,
+      rgba(100, 55, 170, 0.35),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 90% 30%,
+      rgba(45, 85, 170, 0.3),
+      transparent 45%
+    ),
+    linear-gradient(
+      135deg,
+      #171326 0%,
+      #10101b 45%,
+      #171020 100%
+    );
 }
+
+/* =========================================
+   CINEMATIC POSTER BACKGROUND
+========================================= */
+
+.watched-poster-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+
+  overflow: hidden;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 25%,
+      rgba(92, 54, 150, 0.3) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 85% 35%,
+      rgba(45, 65, 130, 0.25) 0%,
+      transparent 45%
+    ),
+    transparent;
+}
+
+/* Poster image base */
+
+.watched-bg-poster {
+  position: absolute;
+
+  width: clamp(300px, 32vw, 460px);
+  height: auto;
+  aspect-ratio: 2 / 3;
+
+  object-fit: cover;
+  border-radius: 8px;
+
+  opacity: 0.58;
+  filter: saturate(1.1) brightness(0.95);
+
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.45),
+    0 0 45px rgba(167, 139, 250, 0.14);
+
+  will-change: transform;
+}
+
+/* Left poster */
+
+.watched-bg-poster-one {
+  top: 5%;
+  left: -8%;
+
+  animation:
+    watchedPosterFloatOne
+    18s ease-in-out infinite alternate;
+}
+
+/* Right poster */
+
+.watched-bg-poster-two {
+  top: 8%;
+  right: -7%;
+
+  opacity: 0.52;
+
+  animation:
+    watchedPosterFloatTwo
+    22s ease-in-out infinite alternate;
+}
+
+/* Center poster */
+
+.watched-bg-poster-three {
+  top: 32%;
+  left: 35%;
+
+  opacity: 0.42;
+
+  animation:
+    watchedPosterFloatThree
+    20s ease-in-out infinite alternate;
+}
+
+/* =========================================
+   BACKGROUND OVERLAY
+========================================= */
+
+.watched-poster-shade {
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(11, 11, 18, 0.08) 0%,
+      rgba(11, 11, 18, 0.18) 35%,
+      rgba(11, 11, 18, 0.32) 70%,
+      rgba(11, 11, 18, 0.48) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(11, 11, 18, 0.18) 0%,
+      rgba(11, 11, 18, 0.02) 50%,
+      rgba(11, 11, 18, 0.18) 100%
+    );
+}
+
+/* =========================================
+   POSTER ANIMATIONS
+========================================= */
+
+@keyframes watchedPosterFloatOne {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-10deg);
+  }
+
+  to {
+    transform: translate3d(25px, 35px, 0) rotate(-6deg);
+  }
+}
+
+@keyframes watchedPosterFloatTwo {
+  from {
+    transform: translate3d(0, 0, 0) rotate(9deg);
+  }
+
+  to {
+    transform: translate3d(-30px, 25px, 0) rotate(5deg);
+  }
+}
+
+@keyframes watchedPosterFloatThree {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-5deg);
+  }
+
+  to {
+    transform: translate3d(20px, -25px, 0) rotate(-2deg);
+  }
+}
+
+/* =========================================
+   CONTENT ABOVE BACKGROUND
+========================================= */
+
+.watched-section > *:not(.watched-poster-background) {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================
+   HEADER
+========================================= */
 
 .watched-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
+
   margin-bottom: 32px;
 }
 
@@ -27,24 +210,33 @@
 
 .watched-header p {
   margin: 0;
-  color: #a1a1aa;
+  color: #b0b0bb;
 }
+
+/* Refresh button */
 
 .watched-refresh {
   display: flex;
   align-items: center;
   gap: 8px;
+
   padding: 10px 15px;
   border: 1px solid #343444;
   border-radius: 10px;
-  background: #171722;
+
+  background: rgba(23, 23, 34, 0.9);
   color: #e4e4e7;
+
   cursor: pointer;
-  transition: background 0.2s ease;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .watched-refresh:hover {
   background: #252535;
+  border-color: #5b4b80;
 }
 
 .watched-refresh:disabled {
@@ -52,9 +244,13 @@
   cursor: not-allowed;
 }
 
+/* =========================================
+   WATCHED COUNT AND GRID
+========================================= */
+
 .watched-count {
   margin-bottom: 18px;
-  color: #a1a1aa;
+  color: #b0b0bb;
   font-size: 0.9rem;
 }
 
@@ -67,25 +263,37 @@
   gap: 18px;
 }
 
-/* Watched movie card */
+/* =========================================
+   WATCHED MOVIE CARD
+========================================= */
 
 .watched-card {
   display: flex;
   align-items: flex-start;
   gap: 14px;
+
   min-width: 0;
   padding: 16px;
-  border: 1px solid #292936;
+
+  border: 1px solid rgba(120, 105, 150, 0.3);
   border-radius: 16px;
-  background: #14141d;
+
+  background: rgba(20, 20, 29, 0.82);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
   transition:
     transform 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .watched-card:hover {
   transform: translateY(-4px);
+
   border-color: #7c3aed;
+  background: rgba(24, 22, 36, 0.92);
 }
 
 /* Small movie poster */
@@ -95,6 +303,7 @@
   width: 70px;
   height: 105px;
   flex-shrink: 0;
+
   border-radius: 8px;
   object-fit: cover;
 }
@@ -108,16 +317,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
   background: #252535;
   color: #a1a1aa;
 }
 
-/* Movie information beside poster */
+/* Movie information */
 
 .watched-card-content {
   display: flex;
   flex: 1;
   flex-direction: column;
+
   min-width: 0;
   min-height: 105px;
 }
@@ -133,8 +344,10 @@
 .watched-source {
   padding: 5px 9px;
   border-radius: 6px;
+
   background: #252535;
   color: #c4b5fd;
+
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -143,6 +356,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
+
   color: #fbbf24;
   font-size: 0.85rem;
   font-weight: 600;
@@ -150,17 +364,21 @@
 
 .watched-card-content h3 {
   margin: 10px 0 6px;
+
   color: #f5f5f7;
   font-size: 1rem;
   line-height: 1.4;
+
   overflow-wrap: anywhere;
 }
 
 .watched-genres {
   margin: 0 0 12px;
-  color: #a1a1aa;
+
+  color: #b0b0bb;
   font-size: 0.78rem;
   line-height: 1.5;
+
   overflow-wrap: anywhere;
 }
 
@@ -169,13 +387,18 @@
 .watched-details-button {
   margin-top: auto;
   padding: 9px 12px;
+
   border: 1px solid #6d28d9;
   border-radius: 9px;
+
   background: transparent;
   color: #c4b5fd;
+
   font-size: 0.82rem;
   font-weight: 600;
+
   cursor: pointer;
+
   transition:
     background 0.2s ease,
     border-color 0.2s ease;
@@ -186,16 +409,24 @@
   border-color: #8b5cf6;
 }
 
-/* Loading, error and empty states */
+/* =========================================
+   LOADING, ERROR AND EMPTY STATES
+========================================= */
 
 .watched-message,
 .watched-empty {
   padding: 40px 20px;
-  border: 1px solid #292936;
+
+  border: 1px solid rgba(120, 105, 150, 0.3);
   border-radius: 16px;
-  background: #14141d;
+
+  background: rgba(20, 20, 29, 0.82);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
   text-align: center;
-  color: #a1a1aa;
+  color: #b0b0bb;
 }
 
 .watched-error {
@@ -205,16 +436,20 @@
 .watched-error button {
   margin-top: 10px;
   padding: 9px 14px;
+
   border: 0;
   border-radius: 8px;
+
   background: #7f1d1d;
   color: white;
+
   cursor: pointer;
 }
 
 .watched-empty-icon {
   display: inline-flex;
   padding: 15px;
+
   border-radius: 50%;
   background: #252535;
   color: #c4b5fd;
@@ -231,7 +466,9 @@
   line-height: 1.6;
 }
 
-/* Responsive layout */
+/* =========================================
+   TABLET
+========================================= */
 
 @media (max-width: 900px) {
   .watched-grid {
@@ -241,6 +478,10 @@
     );
   }
 }
+
+/* =========================================
+   MOBILE
+========================================= */
 
 @media (max-width: 600px) {
   .watched-section {
@@ -273,5 +514,34 @@
 
   .watched-card-content h3 {
     font-size: 0.95rem;
+  }
+
+  .watched-bg-poster {
+    width: 240px;
+    opacity: 0.3;
+  }
+
+  .watched-bg-poster-one {
+    left: -145px;
+  }
+
+  .watched-bg-poster-two {
+    right: -145px;
+    opacity: 0.28;
+  }
+
+  .watched-bg-poster-three {
+    left: 15%;
+    opacity: 0.2;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .watched-bg-poster {
+    animation: none !important;
   }
 }

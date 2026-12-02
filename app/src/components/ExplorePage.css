@@ -1,13 +1,27 @@
 
+/* =========================================
+   EXPLORE PAGE
+========================================= */
+
 .explore-page {
+  position: relative;
+  isolation: isolate;
+
   min-height: 100vh;
   padding: 110px 6% 80px;
-  padding-bottom: calc(80px + 100vh);
-  background: #08090d;
+
   color: #f5f5f7;
+  background: transparent;
 }
 
+/* =========================================
+   EXPLORE PAGE HEADER
+========================================= */
+
 .explore-page-header {
+  position: relative;
+  z-index: 1;
+
   max-width: 760px;
   margin: 0 auto 52px;
   text-align: center;
@@ -16,6 +30,7 @@
 .explore-page-eyebrow {
   display: inline-block;
   margin-bottom: 16px;
+
   color: #d6ad60;
   font-size: 0.75rem;
   font-weight: 700;
@@ -24,6 +39,7 @@
 
 .explore-page-header h1 {
   margin: 0;
+
   color: #f8f8fa;
   font-size: clamp(2.4rem, 5vw, 4.2rem);
   font-weight: 700;
@@ -34,28 +50,164 @@
 .explore-page-header p {
   max-width: 580px;
   margin: 20px auto 0;
-  color: #9a9ba5;
+
+  color: #b0b1bb;
   font-size: 1rem;
   line-height: 1.7;
 }
 
-/* Keep the discovery and recommendation sections aligned. */
+/* =========================================
+   FIXED CINEMATIC POSTER BACKGROUND
+========================================= */
 
-.explore-page > * {
+.explore-poster-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+
+  overflow: hidden;
+  pointer-events: none;
+
+  background: #08090d;
+}
+
+/* Poster image base */
+
+.explore-bg-poster {
+  position: absolute;
+
+  width: clamp(300px, 32vw, 460px);
+  height: auto;
+  aspect-ratio: 2 / 3;
+
+  object-fit: cover;
+  border-radius: 8px;
+
+  opacity: 0.52;
+  filter: saturate(1.05) brightness(0.85);
+
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.55),
+    0 0 45px rgba(214, 173, 96, 0.1);
+
+  will-change: transform;
+}
+
+/* Left poster */
+
+.explore-bg-poster-one {
+  top: 5%;
+  left: -7%;
+
+  animation: explorePosterFloatOne 18s ease-in-out infinite alternate;
+}
+
+/* Right poster */
+
+.explore-bg-poster-two {
+  top: 8%;
+  right: -6%;
+
+  opacity: 0.48;
+
+  animation: explorePosterFloatTwo 22s ease-in-out infinite alternate;
+}
+
+/* Center poster */
+
+.explore-bg-poster-three {
+  top: 32%;
+  left: 35%;
+
+  opacity: 0.38;
+
+  animation: explorePosterFloatThree 20s ease-in-out infinite alternate;
+}
+
+/* =========================================
+   CINEMATIC OVERLAY
+========================================= */
+
+.explore-poster-shade {
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(8, 9, 13, 0.18) 0%,
+      rgba(8, 9, 13, 0.32) 35%,
+      rgba(8, 9, 13, 0.48) 70%,
+      rgba(8, 9, 13, 0.62) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(8, 9, 13, 0.28) 0%,
+      rgba(8, 9, 13, 0.04) 50%,
+      rgba(8, 9, 13, 0.28) 100%
+    );
+}
+
+/* =========================================
+   POSTER ANIMATIONS
+========================================= */
+
+@keyframes explorePosterFloatOne {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-10deg);
+  }
+
+  to {
+    transform: translate3d(25px, 35px, 0) rotate(-6deg);
+  }
+}
+
+@keyframes explorePosterFloatTwo {
+  from {
+    transform: translate3d(0, 0, 0) rotate(9deg);
+  }
+
+  to {
+    transform: translate3d(-30px, 25px, 0) rotate(5deg);
+  }
+}
+
+@keyframes explorePosterFloatThree {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-5deg);
+  }
+
+  to {
+    transform: translate3d(20px, -25px, 0) rotate(-2deg);
+  }
+}
+
+/* =========================================
+   PAGE CONTENT ABOVE BACKGROUND
+========================================= */
+
+.explore-page > *:not(.explore-poster-background) {
+  position: relative;
+  z-index: 1;
   min-width: 0;
 }
 
-/* Scroll positioning for section navigation. */
+/* =========================================
+   SECTION SCROLL POSITION
+========================================= */
 
 #discover,
 #recommendations {
   scroll-margin-top: 100px;
 }
 
+/* =========================================
+   TABLET
+========================================= */
+
 @media (max-width: 768px) {
   .explore-page {
     padding: 100px 5% 60px;
-    padding-bottom: calc(60px + 100vh);
   }
 
   .explore-page-header {
@@ -69,12 +221,34 @@
   .explore-page-header p {
     font-size: 0.92rem;
   }
+
+  .explore-bg-poster {
+    width: 280px;
+    opacity: 0.38;
+  }
+
+  .explore-bg-poster-one {
+    left: -130px;
+  }
+
+  .explore-bg-poster-two {
+    right: -130px;
+    opacity: 0.36;
+  }
+
+  .explore-bg-poster-three {
+    left: 25%;
+    opacity: 0.28;
+  }
 }
+
+/* =========================================
+   MOBILE
+========================================= */
 
 @media (max-width: 480px) {
   .explore-page {
     padding: 90px 16px 48px;
-    padding-bottom: calc(48px + 100vh);
   }
 
   .explore-page-eyebrow {
@@ -84,5 +258,34 @@
 
   .explore-page-header p {
     margin-top: 14px;
+  }
+
+  .explore-bg-poster {
+    width: 240px;
+    opacity: 0.3;
+  }
+
+  .explore-bg-poster-one {
+    left: -145px;
+  }
+
+  .explore-bg-poster-two {
+    right: -145px;
+    opacity: 0.28;
+  }
+
+  .explore-bg-poster-three {
+    left: 15%;
+    opacity: 0.2;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-bg-poster {
+    animation: none !important;
   }
 }
