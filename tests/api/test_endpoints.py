@@ -60,3 +60,35 @@ def test_invalid_top_k(client):
     response = client.get("/recommend/1?top_k=101")
 
     assert response.status_code == 422
+
+def test_movie_listing(client):
+    response = client.get("/movies?page=1&page_size=5")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 3883
+    assert len(data["movies"]) == 5
+
+
+def test_movie_search(client):
+    response = client.get("/movies?query=Toy%20Story")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 2
+    assert all("Toy Story" in movie["title"] for movie in data["movies"])
+
+
+def test_movie_genre_filter(client):
+    response = client.get("/movies?genre=Sci-Fi&page_size=5")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 276
+    assert len(data["movies"]) == 5
+    assert all("Sci-Fi" in movie["genres"] for movie in data["movies"])
+
+
+def test_movie_pagination(client):
+    response = client.get("/movies?page=2&page_size=5")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["page"] == 2
+    assert len(data["movies"]) == 5

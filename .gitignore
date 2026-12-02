@@ -60,3 +60,10 @@ Thumbs.db
 # Temporary files
 tmp/
 temp/
+
+# Node.js and frontend build outputs
+node_modules/
+dist/
+
+# Local application database
+/data/*.db

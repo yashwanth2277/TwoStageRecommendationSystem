@@ -1,0 +1,278 @@
+.movie-discovery {
+  padding: 100px 7% 110px;
+  background: #0c0c0d;
+  color: #f3f0eb;
+}
+
+.discovery-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40px;
+}
+
+.section-eyebrow {
+  color: #d6a85c;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+
+.discovery-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 400;
+  margin: 14px 0;
+}
+
+.discovery-header h2 span {
+  color: #d6a85c;
+}
+
+.discovery-header p {
+  color: #99989b;
+  font-size: 14px;
+}
+
+.discovery-controls {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.movie-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  background: #151516;
+  border: 1px solid #29292b;
+  border-radius: 8px;
+  color: #8e8e91;
+  min-height: 52px;
+}
+
+.movie-search:focus-within {
+  border-color: #d6a85c;
+}
+
+.movie-search input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f3f0eb;
+  font: inherit;
+  font-size: 14px;
+}
+
+.movie-search input::placeholder {
+  color: #77777a;
+}
+
+.genre-select {
+  min-width: 170px;
+  padding: 0 16px;
+  background: #151516;
+  border: 1px solid #29292b;
+  border-radius: 8px;
+  color: #f3f0eb;
+  outline: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.genre-select:focus {
+  border-color: #d6a85c;
+}
+
+.genre-select option {
+  background: #151516;
+}
+
+.movie-results-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #77777a;
+  font-size: 12px;
+  margin-bottom: 28px;
+}
+
+.active-filter {
+  padding: 5px 10px;
+  color: #d6a85c;
+  background: #211b12;
+  border-radius: 20px;
+}
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px 20px;
+}
+
+.movie-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #141415;
+  border: 1px solid #242426;
+  border-radius: 10px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.movie-card:hover {
+  transform: translateY(-5px);
+  border-color: #66502e;
+}
+
+.movie-card-placeholder {
+  aspect-ratio: 2 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 40%, #292522 0%, #181719 50%, #111112 100%);
+  border-bottom: 1px solid #242426;
+}
+.movie-card-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: #181719;
+  border-bottom: 1px solid #242426;
+}
+.movie-placeholder-icon {
+  font-family: 'Playfair Display', serif;
+  font-size: 72px;
+  font-weight: 400;
+  color: #d6a85c;
+  opacity: 0.45;
+}
+
+.movie-card-id {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  color: #77777a;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.movie-card-info {
+  padding: 16px;
+}
+
+.movie-card-info h3 {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: #eeeae4;
+  margin-bottom: 12px;
+}
+
+.movie-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.movie-genres span {
+  font-size: 10px;
+  color: #99989b;
+  padding: 5px 8px;
+  background: #1d1d1e;
+  border-radius: 4px;
+}
+
+.discovery-message {
+  text-align: center;
+  padding: 70px 20px;
+  color: #99989b;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #d58c8c;
+}
+
+.movie-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 48px;
+  color: #99989b;
+  font-size: 13px;
+}
+
+.movie-pagination strong {
+  color: #d6a85c;
+}
+
+.movie-pagination button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #171718;
+  color: #f3f0eb;
+  border: 1px solid #29292b;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.movie-pagination button:hover:not(:disabled) {
+  border-color: #d6a85c;
+  color: #d6a85c;
+}
+
+.movie-pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1000px) {
+  .movie-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .movie-discovery {
+    padding: 70px 5%;
+  }
+
+  .discovery-controls {
+    flex-direction: column;
+  }
+
+  .genre-select {
+    min-height: 48px;
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+
+  .movie-card-info {
+    padding: 12px;
+  }
+
+  .movie-card-info h3 {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 400px) {
+  .movie-grid {
+    grid-template-columns: 1fr;
+  }
+}

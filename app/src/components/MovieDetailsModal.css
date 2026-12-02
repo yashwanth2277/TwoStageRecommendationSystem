@@ -1,0 +1,363 @@
+
+.movie-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.movie-modal {
+  position: relative;
+  width: min(900px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: #101011;
+  color: #f3f0eb;
+  scrollbar-width: thin;
+  scrollbar-color: #454548 #101011;
+}
+
+.movie-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.7);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.movie-modal-close:hover {
+  background: #d6a85c;
+  color: #101011;
+}
+
+.movie-modal-backdrop {
+  height: 280px;
+  background-position: center 35%;
+  background-size: cover;
+}
+
+.movie-modal-body {
+  position: relative;
+  padding: 0 34px 30px;
+}
+
+.movie-modal-main {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 28px;
+  margin-top: -100px;
+}
+
+.movie-modal-poster {
+  overflow: hidden;
+  align-self: start;
+  border-radius: 10px;
+  background: #242426;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.movie-modal-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.movie-modal-heading {
+  padding-top: 105px;
+}
+
+.movie-modal-heading h2 {
+  margin: 8px 0 12px;
+  color: #f3f0eb;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.15;
+}
+
+.movie-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: #b9b6b0;
+  font-size: 13px;
+}
+
+.movie-modal-rating {
+  color: #d6a85c;
+  font-weight: 600;
+}
+
+.movie-modal-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.movie-modal-genres span {
+  padding: 6px 10px;
+  border: 1px solid rgba(214, 168, 92, 0.35);
+  border-radius: 20px;
+  color: #d6a85c;
+  font-size: 11px;
+}
+
+.movie-modal-overview {
+  margin: 18px 0 0;
+  color: #d0cdc7;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.movie-modal-section {
+  margin-top: 32px;
+}
+
+.movie-modal-section h3 {
+  margin: 0 0 16px;
+  color: #f3f0eb;
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.movie-modal-cast {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.movie-modal-cast-member {
+  min-width: 0;
+}
+
+.movie-modal-cast-member img,
+.movie-modal-cast-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #242426;
+}
+
+.movie-modal-cast-member p {
+  margin: 9px 0 4px;
+  color: #f3f0eb;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.movie-modal-cast-member span {
+  display: block;
+  color: #a6a39e;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.movie-modal-providers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.movie-modal-provider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  background: #19191b;
+  color: #e6e2dc;
+  font-size: 12px;
+}
+
+.movie-modal-provider img {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.movie-modal-watch-list {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.movie-modal-watch-list > span {
+  min-width: 42px;
+  color: #d6a85c;
+  font-weight: 600;
+}
+
+.movie-modal-watch-list p {
+  margin: 0;
+  color: #c4c1bb;
+}
+
+.movie-modal-watch-link {
+  display: inline-block;
+  margin-top: 20px;
+  color: #d6a85c;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.movie-modal-watch-link:hover {
+  text-decoration: underline;
+}
+
+.movie-modal-muted {
+  color: #a6a39e;
+  font-size: 13px;
+}
+
+.movie-modal-attribution {
+  margin: 30px 0 0;
+  color: #777570;
+  font-size: 11px;
+}
+
+.movie-modal-status {
+  display: flex;
+  min-height: 260px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 30px;
+  color: #c4c1bb;
+  text-align: center;
+}
+
+.movie-modal-error {
+  color: #e28d85;
+}
+
+.movie-modal-status button {
+  padding: 10px 20px;
+  border: 1px solid rgba(214, 168, 92, 0.5);
+  border-radius: 6px;
+  background: transparent;
+  color: #d6a85c;
+  cursor: pointer;
+}
+
+.movie-modal-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(214, 168, 92, 0.2);
+  border-top-color: #d6a85c;
+  border-radius: 50%;
+  animation: movie-modal-spin 0.8s linear infinite;
+}
+
+@keyframes movie-modal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.recommendation-card {
+  cursor: pointer;
+}
+
+.recommendation-card:focus-visible {
+  outline: 2px solid #d6a85c;
+  outline-offset: 4px;
+}
+
+.recommendation-view-details {
+  display: block;
+  margin-top: 10px;
+  color: #d6a85c;
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.recommendation-card:hover .recommendation-view-details,
+.recommendation-card:focus-visible .recommendation-view-details {
+  opacity: 1;
+}
+
+@media (max-width: 650px) {
+  .movie-modal-overlay {
+    padding: 10px;
+  }
+
+  .movie-modal {
+    max-height: 94vh;
+    border-radius: 12px;
+  }
+
+  .movie-modal-backdrop {
+    height: 190px;
+  }
+
+  .movie-modal-body {
+    padding: 0 18px 24px;
+  }
+
+  .movie-modal-main {
+    grid-template-columns: 95px minmax(0, 1fr);
+    gap: 16px;
+    margin-top: -65px;
+  }
+
+  .movie-modal-heading {
+    padding-top: 68px;
+  }
+
+  .movie-modal-heading h2 {
+    font-size: 24px;
+  }
+
+  .movie-modal-meta {
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .movie-modal-overview {
+    font-size: 13px;
+  }
+
+  .movie-modal-cast {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .movie-modal-section {
+    margin-top: 26px;
+  }
+
+  .movie-modal-close {
+    top: 10px;
+    right: 10px;
+  }
+
+  .recommendation-view-details {
+    opacity: 1;
+  }
+}
