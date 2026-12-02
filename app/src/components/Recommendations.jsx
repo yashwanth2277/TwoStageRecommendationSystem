@@ -269,9 +269,7 @@ function Recommendations() {
 
       {selectedMovie && (
         <MovieDetailsModal
-            title={selectedMovie.title}
-            source={selectedMovie.source}
-            tmdbId={selectedMovie.tmdb_id}
+            movieData={selectedMovie}
             onClose={() => setSelectedMovie(null)}
         />
         )}

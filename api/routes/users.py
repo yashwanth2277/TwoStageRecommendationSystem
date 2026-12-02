@@ -22,6 +22,7 @@ class RatingRequest(BaseModel):
     tmdb_id: int | None = None
     title: str = Field(min_length=1)
     genres: str = ""
+    poster_url: str | None = None
     rating: int = Field(ge=1, le=5)
 
 
@@ -70,6 +71,7 @@ def add_rating(
         tmdb_id=rating_data.tmdb_id,
         title=rating_data.title,
         genres=rating_data.genres,
+        poster_url=rating_data.poster_url,
         rating=rating_data.rating,
     )
 

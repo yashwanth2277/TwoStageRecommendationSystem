@@ -5,7 +5,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "cinematch.db"
+DB_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "data"
+    / "cinematch.db"
+)
 
 
 def get_connection(db_path: Path = DB_PATH):
@@ -38,7 +42,9 @@ def initialize_db(db_path: Path = DB_PATH):
                 tmdb_id INTEGER,
                 title TEXT NOT NULL,
                 genres TEXT NOT NULL DEFAULT '',
-                rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+                poster_url TEXT,
+                rating INTEGER NOT NULL
+                    CHECK (rating BETWEEN 1 AND 5),
                 updated_at TEXT NOT NULL,
 
                 FOREIGN KEY (profile_id)
@@ -49,7 +55,29 @@ def initialize_db(db_path: Path = DB_PATH):
             );
             """
         )
+
+        # --------------------------------------------------
+        # Migrate existing databases
+        # --------------------------------------------------
+        # Existing ratings tables may not have poster_url.
+        # Add the column without deleting existing data.
+
+        columns = connection.execute(
+            "PRAGMA table_info(ratings)"
+        ).fetchall()
+
+        column_names = {
+            column["name"]
+            for column in columns
+        }
+
+        if "poster_url" not in column_names:
+            connection.execute(
+                "ALTER TABLE ratings ADD COLUMN poster_url TEXT"
+            )
+
         connection.commit()
+
     finally:
         connection.close()
 
@@ -68,7 +96,9 @@ def create_profile(db_path: Path = DB_PATH) -> str:
             """,
             (profile_id, created_at),
         )
+
         connection.commit()
+
     finally:
         connection.close()
 
@@ -92,6 +122,7 @@ def profile_exists(
         ).fetchone()
 
         return row is not None
+
     finally:
         connection.close()
 
@@ -105,6 +136,7 @@ def save_rating(
     title: str,
     genres: str,
     rating: int,
+    poster_url: str | None = None,
     db_path: Path = DB_PATH,
 ):
     updated_at = datetime.now(timezone.utc).isoformat()
@@ -122,10 +154,11 @@ def save_rating(
                 tmdb_id,
                 title,
                 genres,
+                poster_url,
                 rating,
                 updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 
             ON CONFLICT(profile_id, movie_key)
             DO UPDATE SET
@@ -134,6 +167,7 @@ def save_rating(
                 tmdb_id = excluded.tmdb_id,
                 title = excluded.title,
                 genres = excluded.genres,
+                poster_url = excluded.poster_url,
                 rating = excluded.rating,
                 updated_at = excluded.updated_at
             """,
@@ -145,12 +179,14 @@ def save_rating(
                 tmdb_id,
                 title,
                 genres,
+                poster_url,
                 rating,
                 updated_at,
             ),
         )
 
         connection.commit()
+
     finally:
         connection.close()
 
@@ -171,6 +207,7 @@ def get_profile_ratings(
                 tmdb_id,
                 title,
                 genres,
+                poster_url,
                 rating,
                 updated_at
             FROM ratings
@@ -181,5 +218,6 @@ def get_profile_ratings(
         ).fetchall()
 
         return [dict(row) for row in rows]
+
     finally:
         connection.close()

@@ -51,8 +51,13 @@ function MovieDiscovery() {
           page_size: String(pageSize),
         })
 
-        if (query.trim()) params.set('query', query.trim())
-        if (genre) params.set('genre', genre)
+        if (query.trim()) {
+          params.set('query', query.trim())
+        }
+
+        if (genre) {
+          params.set('genre', genre)
+        }
 
         const response = await fetch(`${API_URL}/movies?${params}`, {
           signal: controller.signal,
@@ -63,6 +68,7 @@ function MovieDiscovery() {
         }
 
         const data = await response.json()
+
         setMovies(data.movies)
         setTotal(data.total)
       } catch (err) {
@@ -91,14 +97,27 @@ function MovieDiscovery() {
     setPage(1)
   }
 
+  function handleMovieSelect(movie) {
+    setSelectedMovie(movie)
+  }
+
+  function handleMovieKeyDown(event, movie) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      handleMovieSelect(movie)
+    }
+  }
+
   return (
     <section className="movie-discovery" id="discover">
       <div className="discovery-header">
         <div>
           <span className="section-eyebrow">THE COLLECTION</span>
+
           <h2>
             Discover <span>Movies.</span>
           </h2>
+
           <p>Explore films. Find your next favourite.</p>
         </div>
       </div>
@@ -106,18 +125,19 @@ function MovieDiscovery() {
       <div className="discovery-controls">
         <div className="movie-search">
           <Search size={18} />
+
           <input
             type="text"
             placeholder="Search for a movie..."
             value={query}
-            onChange={(e) => handleQueryChange(e.target.value)}
+            onChange={(event) => handleQueryChange(event.target.value)}
           />
         </div>
 
         <select
           className="genre-select"
           value={genre || 'All Genres'}
-          onChange={(e) => handleGenreChange(e.target.value)}
+          onChange={(event) => handleGenreChange(event.target.value)}
         >
           {genres.map((item) => (
             <option key={item} value={item}>
@@ -129,31 +149,33 @@ function MovieDiscovery() {
 
       <div className="movie-results-info">
         <span>{total.toLocaleString()} films</span>
+
         {genre && <span className="active-filter">{genre}</span>}
       </div>
 
       {loading ? (
-        <div className="discovery-message">Loading movies...</div>
+        <div className="discovery-message">
+          Loading movies...
+        </div>
       ) : error ? (
-        <div className="discovery-message error-message">{error}</div>
+        <div className="discovery-message error-message">
+          {error}
+        </div>
       ) : movies.length === 0 ? (
-        <div className="discovery-message">No movies found.</div>
+        <div className="discovery-message">
+          No movies found.
+        </div>
       ) : (
         <div className="movie-grid">
           {movies.map((movie) => (
             <article
               className="movie-card"
-              key={movie.movie_id}
+              key={movie.movie_key || movie.movie_id}
               role="button"
               tabIndex={0}
               aria-label={`View details for ${movie.title}`}
-              onClick={() => setSelectedMovie(movie)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  setSelectedMovie(movie)
-                }
-              }}
+              onClick={() => handleMovieSelect(movie)}
+              onKeyDown={(event) => handleMovieKeyDown(event, movie)}
             >
               {movie.poster_url ? (
                 <img
@@ -161,29 +183,42 @@ function MovieDiscovery() {
                   src={movie.poster_url}
                   alt={`${movie.title} poster`}
                   loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none'
-                    e.currentTarget.nextElementSibling.style.display = 'flex'
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none'
+
+                    const placeholder =
+                      event.currentTarget.nextElementSibling
+
+                    if (placeholder) {
+                      placeholder.style.display = 'flex'
+                    }
                   }}
                 />
               ) : null}
 
               <div
                 className="movie-card-placeholder"
-                style={{ display: movie.poster_url ? 'none' : 'flex' }}
+                style={{
+                  display: movie.poster_url ? 'none' : 'flex',
+                }}
               >
                 <span className="movie-placeholder-icon">C</span>
+
                 <span className="movie-card-id">
-                  #{movie.movie_id}
+                  #{movie.movie_id || movie.source_id || movie.tmdb_id || ''}
                 </span>
               </div>
 
               <div className="movie-card-info">
                 <h3>{movie.title}</h3>
+
                 <div className="movie-genres">
-                  {movie.genres.split('|').map((item) => (
-                    <span key={item}>{item}</span>
-                  ))}
+                  {(movie.genres || '')
+                    .split('|')
+                    .filter(Boolean)
+                    .map((item) => (
+                      <span key={item}>{item}</span>
+                    ))}
                 </div>
               </div>
             </article>
@@ -194,7 +229,7 @@ function MovieDiscovery() {
       {!loading && !error && totalPages > 1 && (
         <div className="movie-pagination">
           <button
-            onClick={() => setPage((p) => p - 1)}
+            onClick={() => setPage((currentPage) => currentPage - 1)}
             disabled={page <= 1}
             aria-label="Previous page"
           >
@@ -206,7 +241,7 @@ function MovieDiscovery() {
           </span>
 
           <button
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => setPage((currentPage) => currentPage + 1)}
             disabled={page >= totalPages}
             aria-label="Next page"
           >
@@ -217,7 +252,7 @@ function MovieDiscovery() {
 
       {selectedMovie && (
         <MovieDetailsModal
-          title={selectedMovie.title}
+          movieData={selectedMovie}
           onClose={() => setSelectedMovie(null)}
         />
       )}

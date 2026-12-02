@@ -36,7 +36,7 @@ function Hero() {
             <ArrowRight size={17} />
           </a>
 
-          <a href="#discover" className="hero-secondary">
+          <a href="#recommendations" className="hero-secondary">
             <span className="play-icon">
               <Play size={14} fill="currentColor" />
             </span>
@@ -47,7 +47,6 @@ function Hero() {
 
       <div className="hero-bottom">
         <span>CURATED FOR YOUR TASTE</span>
-        <span className="hero-scroll">SCROLL TO EXPLORE ↓</span>
       </div>
     </section>
   )

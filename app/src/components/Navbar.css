@@ -1,3 +1,4 @@
+
 .navbar {
   position: absolute;
   top: 0;
@@ -6,10 +7,11 @@
   height: 86px;
   padding: 0 var(--page-padding);
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   z-index: 20;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
 }
 
 .navbar-brand {
@@ -27,7 +29,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 38px;
+  gap: 32px;
 }
 
 .nav-link {
@@ -35,6 +37,7 @@
   color: #b5b0a8;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
   transition: color 0.25s ease;
 }
 
@@ -53,25 +56,47 @@
   background: var(--accent);
 }
 
+/* Right-side actions */
+
 .navbar-actions {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
 }
 
-.nav-search {
+.nav-search,
+.nav-profile {
   border: none;
   background: transparent;
   color: #e9e5de;
   display: flex;
   align-items: center;
+  justify-content: center;
   transition: color 0.2s ease;
 }
 
-.nav-search:hover {
+.nav-search:hover,
+.nav-profile:hover {
   color: var(--accent);
 }
+
+/* Watched is now part of the main navigation */
+
+.nav-watched {
+  color: #b5b0a8;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.nav-watched:hover,
+.nav-watched.active {
+  color: var(--text-primary);
+}
+
+/* Find Your Movies button */
 
 .nav-cta {
   display: flex;
@@ -83,6 +108,7 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.2px;
+  white-space: nowrap;
   transition: background 0.25s ease, color 0.25s ease;
 }
 
@@ -96,32 +122,109 @@
   border-color: var(--accent);
 }
 
-@media (max-width: 900px) {
+/* Hide any old standalone floating profile button */
+
+.profile-corner-button {
+  display: none !important;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
   .navbar {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    height: auto;
+    min-height: 100px;
+    row-gap: 12px;
+    padding-top: 14px;
+    padding-bottom: 10px;
+  }
+
+  .navbar-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .navbar-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 16px;
   }
 
   .navbar-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: 26px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+
+  .navbar-links::-webkit-scrollbar {
     display: none;
+  }
+
+  .nav-link.active::after {
+    bottom: -6px;
   }
 }
 
-@media (max-width: 500px) {
+/* Mobile */
+
+@media (max-width: 600px) {
   .navbar {
-    height: 72px;
+    min-height: 104px;
+    padding-top: 12px;
+    padding-bottom: 8px;
+    row-gap: 10px;
   }
 
   .navbar-brand {
     font-size: 21px;
   }
 
+  .navbar-links {
+    gap: 20px;
+  }
+
+  .nav-link {
+    font-size: 12px;
+  }
+
   .navbar-actions {
-    gap: 14px;
+    gap: 12px;
   }
 
   .nav-cta {
     padding: 10px 12px;
     gap: 8px;
     font-size: 11px;
+  }
+}
+
+/* Extra-small mobile */
+
+@media (max-width: 380px) {
+  .navbar {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .navbar-actions {
+    gap: 9px;
+  }
+
+  .nav-cta {
+    padding: 9px 10px;
+  }
+
+  .nav-cta span {
+    display: none;
+  }
+
+  .navbar-links {
+    gap: 16px;
   }
 }

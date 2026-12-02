@@ -1,0 +1,88 @@
+
+.explore-page {
+  min-height: 100vh;
+  padding: 110px 6% 80px;
+  padding-bottom: calc(80px + 100vh);
+  background: #08090d;
+  color: #f5f5f7;
+}
+
+.explore-page-header {
+  max-width: 760px;
+  margin: 0 auto 52px;
+  text-align: center;
+}
+
+.explore-page-eyebrow {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #d6ad60;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.explore-page-header h1 {
+  margin: 0;
+  color: #f8f8fa;
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.1;
+}
+
+.explore-page-header p {
+  max-width: 580px;
+  margin: 20px auto 0;
+  color: #9a9ba5;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* Keep the discovery and recommendation sections aligned. */
+
+.explore-page > * {
+  min-width: 0;
+}
+
+/* Scroll positioning for section navigation. */
+
+#discover,
+#recommendations {
+  scroll-margin-top: 100px;
+}
+
+@media (max-width: 768px) {
+  .explore-page {
+    padding: 100px 5% 60px;
+    padding-bottom: calc(60px + 100vh);
+  }
+
+  .explore-page-header {
+    margin-bottom: 38px;
+  }
+
+  .explore-page-header h1 {
+    letter-spacing: -1px;
+  }
+
+  .explore-page-header p {
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .explore-page {
+    padding: 90px 16px 48px;
+    padding-bottom: calc(48px + 100vh);
+  }
+
+  .explore-page-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+  }
+
+  .explore-page-header p {
+    margin-top: 14px;
+  }
+}

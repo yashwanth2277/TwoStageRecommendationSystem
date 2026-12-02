@@ -1,12 +1,44 @@
 
 import { useEffect, useState } from 'react'
+import { Star, CheckCircle2 } from 'lucide-react'
 import './MovieDetailsModal.css'
 
-function MovieDetailsModal({ title, source, tmdbId, onClose }) {
+const API_URL = 'http://127.0.0.1:8000'
+const PROFILE_STORAGE_KEY = 'cinematch_profile_id'
+
+function MovieDetailsModal({ movieData = {}, onClose }) {
+  const title = movieData.title || 'Movie'
+  const source = movieData.source || 'movielens'
+  const tmdbId = movieData.tmdb_id
+
+  const sourceId =
+    movieData.source_id ??
+    movieData.movie_id ??
+    tmdbId ??
+    movieData.id
+
+  const movieKey =
+    movieData.movie_key ||
+    (sourceId ? `${source}:${sourceId}` : '')
+
   const [movie, setMovie] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const [profileId] = useState(() =>
+    localStorage.getItem(PROFILE_STORAGE_KEY) || ''
+  )
+
+  const [selectedRating, setSelectedRating] = useState(0)
+  const [savedRating, setSavedRating] = useState(0)
+  const [savingRating, setSavingRating] = useState(false)
+  const [ratingMessage, setRatingMessage] = useState('')
+  const [ratingError, setRatingError] = useState('')
+
+  // A movie is considered watched once its rating is saved.
+  const isWatched = savedRating > 0
+
+  // Fetch movie details.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -16,12 +48,14 @@ function MovieDetailsModal({ title, source, tmdbId, onClose }) {
       setMovie(null)
 
       try {
-        const response = await fetch(
+        const detailsUrl =
           source === 'tmdb' && tmdbId
-            ? `http://127.0.0.1:8000/movie-details?tmdb_id=${tmdbId}`
-            : `http://127.0.0.1:8000/movie-details?title=${encodeURIComponent(title)}`,
-          { signal: controller.signal }
-        )
+            ? `${API_URL}/movie-details?tmdb_id=${tmdbId}`
+            : `${API_URL}/movie-details?title=${encodeURIComponent(title)}`
+
+        const response = await fetch(detailsUrl, {
+          signal: controller.signal,
+        })
 
         const data = await response.json()
 
@@ -34,7 +68,9 @@ function MovieDetailsModal({ title, source, tmdbId, onClose }) {
         setMovie(data)
       } catch (err) {
         if (err.name !== 'AbortError') {
-          setError(err.message || 'Unable to load movie details.')
+          setError(
+            err.message || 'Unable to load movie details.'
+          )
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -46,8 +82,53 @@ function MovieDetailsModal({ title, source, tmdbId, onClose }) {
     fetchMovieDetails()
 
     return () => controller.abort()
-  }, [title])
+  }, [title, source, tmdbId])
 
+  // Load an existing rating.
+  // An existing rating means this movie is already watched.
+  useEffect(() => {
+    if (!profileId || !movieKey) return
+
+    const controller = new AbortController()
+
+    async function fetchExistingRating() {
+      try {
+        const response = await fetch(
+          `${API_URL}/users/${profileId}/ratings`,
+          {
+            signal: controller.signal,
+          }
+        )
+
+        if (!response.ok) return
+
+        const data = await response.json()
+        const ratings = data.ratings || []
+
+        const existingRating = ratings.find(
+          (item) => item.movie_key === movieKey
+        )
+
+        if (existingRating) {
+          setSelectedRating(existingRating.rating)
+          setSavedRating(existingRating.rating)
+        } else {
+          setSelectedRating(0)
+          setSavedRating(0)
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          // Existing rating lookup is optional.
+        }
+      }
+    }
+
+    fetchExistingRating()
+
+    return () => controller.abort()
+  }, [profileId, movieKey])
+
+  // Close modal with Escape and prevent background scrolling.
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
@@ -56,16 +137,123 @@ function MovieDetailsModal({ title, source, tmdbId, onClose }) {
     }
 
     document.addEventListener('keydown', handleKeyDown)
+
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = ''
+      document.body.style.overflow = previousOverflow
     }
   }, [onClose])
 
   function getYear(date) {
     return date ? date.slice(0, 4) : ''
+  }
+
+  function handleRatingSelect(value) {
+    setSelectedRating(value)
+    setRatingMessage('')
+    setRatingError('')
+  }
+
+  async function handleSaveRating() {
+    if (!profileId) {
+      setRatingError(
+        'Please create your CineMatch profile before rating movies.'
+      )
+      return
+    }
+
+    if (!movieKey || !sourceId) {
+      setRatingError(
+        'Movie information is missing. Unable to save rating.'
+      )
+      return
+    }
+
+    if (selectedRating < 1 || selectedRating > 5) {
+      setRatingError('Please select a rating from 1 to 5.')
+      return
+    }
+
+    setSavingRating(true)
+    setRatingMessage('')
+    setRatingError('')
+
+    try {
+      let movieGenres = ''
+
+      if (typeof movieData.genres === 'string') {
+        movieGenres = movieData.genres
+      } else if (Array.isArray(movieData.genres)) {
+        movieGenres = movieData.genres
+          .map((item) =>
+            typeof item === 'string' ? item : item.name
+          )
+          .filter(Boolean)
+          .join('|')
+      } else if (Array.isArray(movie?.genres)) {
+        movieGenres = movie.genres
+          .map((item) =>
+            typeof item === 'string' ? item : item.name
+          )
+          .filter(Boolean)
+          .join('|')
+      }
+
+      const payload = {
+        movie_key: movieKey,
+        source,
+        source_id: String(sourceId),
+        tmdb_id: tmdbId ? Number(tmdbId) : null,
+        title: movie?.title || title,
+        genres: movieGenres,
+
+        // Save the poster URL so Watched Movies can display it.
+        poster_url:
+          movie?.poster_url ||
+          movieData.poster_url ||
+          null,
+
+        rating: selectedRating,
+      }
+
+      const response = await fetch(
+        `${API_URL}/users/${profileId}/ratings`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || 'Unable to save your rating.'
+        )
+      }
+
+      // Update the modal's saved rating and watched status.
+      setSavedRating(selectedRating)
+      setRatingMessage('Your rating has been saved.')
+
+      // Refresh the Watched Movies section.
+      window.dispatchEvent(
+        new Event('cinematch:ratings-updated')
+      )
+    } catch (err) {
+      setRatingError(
+        err.message ||
+          'Could not save your rating. Please try again.'
+      )
+    } finally {
+      setSavingRating(false)
+    }
   }
 
   return (
@@ -99,6 +287,7 @@ function MovieDetailsModal({ title, source, tmdbId, onClose }) {
         {error && !loading && (
           <div className="movie-modal-status">
             <p className="movie-modal-error">{error}</p>
+
             <button type="button" onClick={onClose}>
               Close
             </button>
@@ -128,12 +317,17 @@ function MovieDetailsModal({ title, source, tmdbId, onClose }) {
                 </div>
 
                 <div className="movie-modal-heading">
-                  <p className="section-eyebrow">MOVIE DETAILS</p>
-                  <h2>{movie.title}</h2>
+                  <p className="section-eyebrow">
+                    MOVIE DETAILS
+                  </p>
+
+                  <h2>{movie.title || title}</h2>
 
                   <div className="movie-modal-meta">
                     {getYear(movie.release_date) && (
-                      <span>{getYear(movie.release_date)}</span>
+                      <span>
+                        {getYear(movie.release_date)}
+                      </span>
                     )}
 
                     {movie.runtime > 0 && (
@@ -156,10 +350,128 @@ function MovieDetailsModal({ title, source, tmdbId, onClose }) {
                   )}
 
                   <p className="movie-modal-overview">
-                    {movie.overview || 'No synopsis available.'}
+                    {movie.overview ||
+                      'No synopsis available.'}
                   </p>
                 </div>
               </div>
+
+              <section className="movie-modal-section movie-rating-section">
+                <h3>Rate This Movie</h3>
+
+                {!profileId ? (
+                  <p className="movie-modal-muted">
+                    Create your CineMatch profile to rate and save movies.
+                  </p>
+                ) : (
+                  <>
+                    <p className="movie-rating-label">
+                      How much did you enjoy this movie?
+                    </p>
+
+                    <div
+                      className="movie-rating-stars"
+                      role="radiogroup"
+                      aria-label="Rate this movie from 1 to 5 stars"
+                    >
+                      {[1, 2, 3, 4, 5].map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          className={
+                            value <= selectedRating
+                              ? 'movie-rating-star selected'
+                              : 'movie-rating-star'
+                          }
+                          onClick={() =>
+                            handleRatingSelect(value)
+                          }
+                          role="radio"
+                          aria-checked={
+                            selectedRating === value
+                          }
+                          aria-label={`${value} ${
+                            value === 1 ? 'star' : 'stars'
+                          }`}
+                        >
+                          <Star
+                            size={28}
+                            fill={
+                              value <= selectedRating
+                                ? 'currentColor'
+                                : 'none'
+                            }
+                          />
+                        </button>
+                      ))}
+                    </div>
+
+                    <p className="movie-rating-value">
+                      {selectedRating > 0
+                        ? `${selectedRating} out of 5`
+                        : 'Select your rating'}
+                    </p>
+
+                    <button
+                      type="button"
+                      className="movie-rating-save-button"
+                      onClick={handleSaveRating}
+                      disabled={
+                        savingRating ||
+                        selectedRating < 1 ||
+                        selectedRating > 5
+                      }
+                    >
+                      {savingRating
+                        ? 'Saving...'
+                        : savedRating
+                          ? 'Update Rating'
+                          : 'Save Rating'}
+                    </button>
+
+                    {ratingMessage && (
+                      <p
+                        className="movie-rating-success"
+                        role="status"
+                      >
+                        {ratingMessage}
+                      </p>
+                    )}
+
+                    {ratingError && (
+                      <p
+                        className="movie-rating-error"
+                        role="alert"
+                      >
+                        {ratingError}
+                      </p>
+                    )}
+
+                    {isWatched && (
+                      <div
+                        className="movie-watched-status"
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                          marginTop: '12px',
+                          color: '#22c55e',
+                          fontSize: '14px',
+                          fontWeight: 600,
+                        }}
+                        role="status"
+                      >
+                        <CheckCircle2 size={18} />
+
+                        <span>
+                          Watched · Added to your watched movies
+                        </span>
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
 
               {movie.cast?.length > 0 && (
                 <section className="movie-modal-section">
@@ -206,6 +518,7 @@ function MovieDetailsModal({ title, source, tmdbId, onClose }) {
                             loading="lazy"
                           />
                         )}
+
                         <span>{provider.name}</span>
                       </div>
                     ))}
