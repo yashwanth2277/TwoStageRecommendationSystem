@@ -24,21 +24,50 @@ const genres = [
   'Western',
 ]
 
+const industries = [
+  { label: 'Hollywood', value: 'hollywood' },
+  { label: 'Bollywood', value: 'bollywood' },
+  { label: 'Korean Cinema', value: 'korean' },
+  { label: 'Tollywood (Telugu)', value: 'tollywood' },
+  { label: 'South Indian', value: 'south_indian' },
+  { label: 'Japanese Cinema', value: 'japanese' },
+  { label: 'Chinese Cinema', value: 'chinese' },
+]
+
+const languages = [
+  { label: 'English', value: 'en' },
+  { label: 'Hindi', value: 'hi' },
+  { label: 'Telugu', value: 'te' },
+  { label: 'Tamil', value: 'ta' },
+  { label: 'Korean', value: 'ko' },
+  { label: 'Japanese', value: 'ja' },
+  { label: 'Malayalam', value: 'ml' },
+  { label: 'Kannada', value: 'kn' },
+  { label: 'Bengali', value: 'bn' },
+  { label: 'Chinese', value: 'zh' },
+]
+
 function Recommendations() {
   const [selectedGenres, setSelectedGenres] = useState([])
+  const [selectedIndustries, setSelectedIndustries] = useState([])
+  const [selectedLanguages, setSelectedLanguages] = useState([])
   const [topK, setTopK] = useState('10')
   const [recommendations, setRecommendations] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [searchedGenres, setSearchedGenres] = useState(null)
+  const [searchedPreferences, setSearchedPreferences] = useState(null)
   const [selectedMovie, setSelectedMovie] = useState(null)
 
-  function toggleGenre(genre) {
-    setSelectedGenres((current) =>
-      current.includes(genre)
-        ? current.filter((item) => item !== genre)
-        : [...current, genre]
+  function toggleOption(value, setter) {
+    setter((current) =>
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value]
     )
+  }
+
+  function toggleGenre(genre) {
+    toggleOption(genre, setSelectedGenres)
   }
 
   function handleSurpriseMe() {
@@ -65,7 +94,7 @@ function Recommendations() {
     setLoading(true)
     setError('')
     setRecommendations([])
-    setSearchedGenres(null)
+    setSearchedPreferences(null)
 
     try {
       const response = await fetch(
@@ -77,6 +106,8 @@ function Recommendations() {
           },
           body: JSON.stringify({
             genres: selectedGenres,
+            industries: selectedIndustries,
+            languages: selectedLanguages,
             top_k: count,
           }),
         }
@@ -91,7 +122,11 @@ function Recommendations() {
       }
 
       setRecommendations(data.recommendations || [])
-      setSearchedGenres(selectedGenres)
+      setSearchedPreferences({
+        genres: [...selectedGenres],
+        industries: [...selectedIndustries],
+        languages: [...selectedLanguages],
+      })
     } catch (err) {
       setError(
         err.message || 'Unable to connect to the recommendation server.'
@@ -99,6 +134,12 @@ function Recommendations() {
     } finally {
       setLoading(false)
     }
+  }
+
+  function getSelectedLabels(options, selectedValues) {
+    return options
+      .filter((option) => selectedValues.includes(option.value))
+      .map((option) => option.label)
   }
 
   return (
@@ -110,8 +151,8 @@ function Recommendations() {
             Find Your <span>Next Favorite</span>
           </h2>
           <p className="recommendations-description">
-            Choose the genres you love. We'll find movies
-            that match your taste.
+            Choose your favorite genres, film industries, and
+            languages. We'll find movies that match your taste.
           </p>
         </div>
       </div>
@@ -155,6 +196,106 @@ function Recommendations() {
           </p>
         </div>
 
+        <div className="genre-selection preference-selection">
+          <div className="genre-selection-heading">
+            <label>Which film industries do you prefer?</label>
+          </div>
+
+          <div className="genre-options">
+            <button
+              type="button"
+              className={`genre-chip ${
+                selectedIndustries.length === 0 ? 'selected' : ''
+              }`}
+              aria-pressed={selectedIndustries.length === 0}
+              onClick={() => setSelectedIndustries([])}
+            >
+              Any Industry
+            </button>
+
+            {industries.map((industry) => (
+              <button
+                type="button"
+                key={industry.value}
+                className={`genre-chip ${
+                  selectedIndustries.includes(industry.value)
+                    ? 'selected'
+                    : ''
+                }`}
+                aria-pressed={selectedIndustries.includes(
+                  industry.value
+                )}
+                onClick={() =>
+                  toggleOption(
+                    industry.value,
+                    setSelectedIndustries
+                  )
+                }
+              >
+                {industry.label}
+              </button>
+            ))}
+          </div>
+
+          <p className="genre-selection-hint">
+            {selectedIndustries.length === 0
+              ? 'Movies from any industry'
+              : `${selectedIndustries.length} industry preference${
+                  selectedIndustries.length > 1 ? 's' : ''
+                } selected`}
+          </p>
+        </div>
+
+        <div className="genre-selection preference-selection">
+          <div className="genre-selection-heading">
+            <label>Which languages do you prefer?</label>
+          </div>
+
+          <div className="genre-options">
+            <button
+              type="button"
+              className={`genre-chip ${
+                selectedLanguages.length === 0 ? 'selected' : ''
+              }`}
+              aria-pressed={selectedLanguages.length === 0}
+              onClick={() => setSelectedLanguages([])}
+            >
+              Any Language
+            </button>
+
+            {languages.map((language) => (
+              <button
+                type="button"
+                key={language.value}
+                className={`genre-chip ${
+                  selectedLanguages.includes(language.value)
+                    ? 'selected'
+                    : ''
+                }`}
+                aria-pressed={selectedLanguages.includes(
+                  language.value
+                )}
+                onClick={() =>
+                  toggleOption(
+                    language.value,
+                    setSelectedLanguages
+                  )
+                }
+              >
+                {language.label}
+              </button>
+            ))}
+          </div>
+
+          <p className="genre-selection-hint">
+            {selectedLanguages.length === 0
+              ? 'Movies in any language'
+              : `${selectedLanguages.length} language${
+                  selectedLanguages.length > 1 ? 's' : ''
+                } selected`}
+          </p>
+        </div>
+
         <div className="recommendation-field">
           <label htmlFor="recommend-count">Number of movies</label>
           <select
@@ -176,20 +317,36 @@ function Recommendations() {
 
       {error && <p className="recommendation-error">{error}</p>}
 
-      {searchedGenres !== null && !loading && !error && (
+      {searchedPreferences !== null && !loading && !error && (
         <div className="recommendation-results">
           <div className="recommendation-results-heading">
             <h3>Your Recommendations</h3>
             <span>
               {recommendations.length} movies ·{' '}
-              {searchedGenres.join(' · ')}
+              {searchedPreferences.genres.join(' · ')}
+              {getSelectedLabels(
+                industries,
+                searchedPreferences.industries
+              ).length > 0 &&
+                ` · ${getSelectedLabels(
+                  industries,
+                  searchedPreferences.industries
+                ).join(' · ')}`}
+              {getSelectedLabels(
+                languages,
+                searchedPreferences.languages
+              ).length > 0 &&
+                ` · ${getSelectedLabels(
+                  languages,
+                  searchedPreferences.languages
+                ).join(' · ')}`}
             </span>
           </div>
 
           {recommendations.length === 0 ? (
             <p className="recommendation-empty">
-              No movies found for those genres. Try selecting
-              different genres.
+              No movies found for those preferences. Try selecting
+              different genres or preferences.
             </p>
           ) : (
             <div className="recommendation-grid">
@@ -269,10 +426,10 @@ function Recommendations() {
 
       {selectedMovie && (
         <MovieDetailsModal
-            movieData={selectedMovie}
-            onClose={() => setSelectedMovie(null)}
+          movieData={selectedMovie}
+          onClose={() => setSelectedMovie(null)}
         />
-        )}
+      )}
     </section>
   )
 }

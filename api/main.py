@@ -74,6 +74,8 @@ app.include_router(users_router)
 
 class GenreRecommendationRequest(BaseModel):
     genres: list[str] = Field(min_length=1, max_length=18)
+    industries: list[str] = Field(default_factory=list, max_length=7)
+    languages: list[str] = Field(default_factory=list, max_length=10)
     top_k: int = Field(default=10, ge=1, le=100)
 
 
@@ -134,7 +136,9 @@ def recommend(
         ].to_dict(orient="records")
 
         for movie in recommendations:
-            movie["poster_url"] = get_movie_poster(movie["title"])
+            movie["poster_url"] = get_movie_poster(
+                movie["title"]
+            )
 
         return {
             "user_id": user_id,
@@ -149,9 +153,6 @@ def recommend(
         )
 
 
-
-
-
 @app.post("/recommend/by-genres")
 def recommend_by_genres(request: GenreRecommendationRequest):
     if artifacts is None:
@@ -160,7 +161,63 @@ def recommend_by_genres(request: GenreRecommendationRequest):
             detail="Recommendation service is not ready.",
         )
 
+    # --------------------------------------------------
+    # 1. Validate selected genres and preferences
+    # --------------------------------------------------
+
     selected_genres = set(request.genres)
+
+    available_industries = {
+        "hollywood",
+        "bollywood",
+        "korean",
+        "tollywood",
+        "south_indian",
+        "japanese",
+        "chinese",
+    }
+
+    available_languages = {
+        "en",
+        "hi",
+        "te",
+        "ta",
+        "ko",
+        "ja",
+        "ml",
+        "kn",
+        "bn",
+        "zh",
+    }
+
+    selected_industries = set(request.industries)
+    selected_languages = set(request.languages)
+
+    invalid_industries = (
+        selected_industries - available_industries
+    )
+
+    invalid_languages = (
+        selected_languages - available_languages
+    )
+
+    if invalid_industries or invalid_languages:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "message": "Invalid industry or language preference.",
+                "invalid_industries": sorted(
+                    invalid_industries
+                ),
+                "invalid_languages": sorted(
+                    invalid_languages
+                ),
+            },
+        )
+
+    has_region_filter = bool(
+        selected_industries or selected_languages
+    )
 
     if not selected_genres:
         raise HTTPException(
@@ -183,7 +240,7 @@ def recommend_by_genres(request: GenreRecommendationRequest):
 
     try:
         # --------------------------------------------------
-        # 1. Generate MovieLens recommendations
+        # 2. Generate MovieLens recommendations
         # --------------------------------------------------
 
         movies = artifacts.movies.copy()
@@ -248,7 +305,7 @@ def recommend_by_genres(request: GenreRecommendationRequest):
                 movies["movie_avg_rating"].clip(0, 5) / 5
             )
 
-            # Preserve your existing MovieLens scoring formula.
+            # Preserve the existing MovieLens scoring formula.
             movies["ranking_score"] = (
                 0.65 * movies["genre_match_score"]
                 + 0.20 * movies["movie_positive_ratio"]
@@ -276,7 +333,7 @@ def recommend_by_genres(request: GenreRecommendationRequest):
             ].to_dict(orient="records")
 
         # --------------------------------------------------
-        # 2. Add MovieLens identity and poster fields
+        # 3. Add MovieLens identity and poster fields
         # --------------------------------------------------
 
         for movie in movielens_recommendations:
@@ -291,7 +348,7 @@ def recommend_by_genres(request: GenreRecommendationRequest):
             )
 
         # --------------------------------------------------
-        # 3. Normalize titles for duplicate filtering
+        # 4. Normalize titles for duplicate filtering
         # --------------------------------------------------
 
         def normalize_title(title):
@@ -309,7 +366,7 @@ def recommend_by_genres(request: GenreRecommendationRequest):
         }
 
         # --------------------------------------------------
-        # 4. Discover TMDB movies using selected genres
+        # 5. Discover TMDB movies using selected preferences
         # --------------------------------------------------
 
         tmdb_candidates = []
@@ -319,17 +376,25 @@ def recommend_by_genres(request: GenreRecommendationRequest):
                 discover_tmdb_movies_by_genres(
                     sorted(selected_genres),
                     page=1,
+                    industries=sorted(selected_industries),
+                    languages=sorted(selected_languages),
                 )
             )
+
         except Exception as exc:
-            print("TMDB genre discovery failed:", str(exc))
+            print(
+                "TMDB genre discovery failed:",
+                str(exc),
+            )
             tmdb_candidates = []
 
         print("TMDB discovered:", len(tmdb_candidates))
         print("Selected genres:", sorted(selected_genres))
+        print("Selected industries:", sorted(selected_industries))
+        print("Selected languages:", sorted(selected_languages))
 
         # --------------------------------------------------
-        # 5. Score TMDB candidates
+        # 6. Score TMDB candidates
         # --------------------------------------------------
 
         tmdb_recommendations = []
@@ -343,8 +408,15 @@ def recommend_by_genres(request: GenreRecommendationRequest):
 
             normalized_title = normalize_title(title)
 
-            # Avoid movies already present in MovieLens.
-            if normalized_title in existing_titles:
+            # When no regional preference is selected,
+            # avoid adding movies already in MovieLens.
+            #
+            # When a preference is active, allow them through
+            # because TMDB metadata is used for filtering.
+            if (
+                not has_region_filter
+                and normalized_title in existing_titles
+            ):
                 continue
 
             genres = movie.get("genres", "")
@@ -396,6 +468,7 @@ def recommend_by_genres(request: GenreRecommendationRequest):
                 "poster_url": movie.get("poster_url"),
             })
 
+            # Prevent duplicate TMDB titles.
             existing_titles.add(normalized_title)
 
         tmdb_recommendations.sort(
@@ -420,14 +493,8 @@ def recommend_by_genres(request: GenreRecommendationRequest):
         )
 
         # --------------------------------------------------
-        # 6. Select TMDB movies and fill remaining slots
+        # 7. Select TMDB movies and fill remaining slots
         # --------------------------------------------------
-
-        # Include up to 2 TMDB movies with a reasonable score.
-        max_tmdb_recommendations = min(
-            2,
-            request.top_k,
-        )
 
         minimum_tmdb_score = 0.65
 
@@ -437,18 +504,38 @@ def recommend_by_genres(request: GenreRecommendationRequest):
             if movie["ranking_score"] >= minimum_tmdb_score
         ]
 
-        selected_tmdb = eligible_tmdb[
-            :max_tmdb_recommendations
-        ]
+        if has_region_filter:
+            # Preferences active:
+            # only return candidates discovered with those
+            # industry/language filters.
+            max_tmdb_recommendations = request.top_k
 
-        # Fill remaining slots with MovieLens recommendations.
-        remaining_slots = (
-            request.top_k - len(selected_tmdb)
-        )
+            selected_tmdb = eligible_tmdb[
+                :max_tmdb_recommendations
+            ]
 
-        selected_movielens = (
-            movielens_recommendations[:remaining_slots]
-        )
+            selected_movielens = []
+
+        else:
+            # No preferences:
+            # preserve the existing behavior of including
+            # up to 2 TMDB movies.
+            max_tmdb_recommendations = min(
+                2,
+                request.top_k,
+            )
+
+            selected_tmdb = eligible_tmdb[
+                :max_tmdb_recommendations
+            ]
+
+            remaining_slots = (
+                request.top_k - len(selected_tmdb)
+            )
+
+            selected_movielens = (
+                movielens_recommendations[:remaining_slots]
+            )
 
         # Combine selected results and sort by score.
         recommendations = (
@@ -476,6 +563,8 @@ def recommend_by_genres(request: GenreRecommendationRequest):
 
         return {
             "genres": sorted(selected_genres),
+            "industries": sorted(selected_industries),
+            "languages": sorted(selected_languages),
             "recommendation_count": len(recommendations),
             "recommendations": recommendations,
         }
@@ -493,7 +582,6 @@ def recommend_by_genres(request: GenreRecommendationRequest):
         )
 
 
-
 @app.get("/movie-details")
 def movie_details(
     title: str | None = Query(None, min_length=1),
@@ -501,8 +589,10 @@ def movie_details(
 ):
     if tmdb_id is not None:
         details = get_movie_details(tmdb_id=tmdb_id)
+
     elif title:
         details = get_movie_details(title=title)
+
     else:
         raise HTTPException(
             status_code=400,

@@ -422,22 +422,46 @@ def search_tmdb_movies(
 
     return movies
 
+INDUSTRY_LANGUAGE_MAP = {
+    "hollywood": ["en"],
+    "bollywood": ["hi"],
+    "korean": ["ko"],
+    "tollywood": ["te"],
+    "south_indian": ["te", "ta", "ml", "kn"],
+    "japanese": ["ja"],
+    "chinese": ["zh"],
+}
+
+INDUSTRY_COUNTRY_MAP = {
+    "hollywood": ["US"],
+    "bollywood": ["IN"],
+    "korean": ["KR"],
+    "tollywood": ["IN"],
+    "south_indian": ["IN"],
+    "japanese": ["JP"],
+    "chinese": ["CN"],
+}
+
 def discover_tmdb_movies_by_genres(
     genres: list[str],
     page: int = 1,
+    industries: list[str] | None = None,
+    languages: list[str] | None = None,
 ) -> list[dict]:
     """
-    Discover TMDB movies belonging to one or more genres.
+    Discover TMDB movies by genre, industry, and language.
 
-    Uses TMDB's discover endpoint. Multiple genre IDs are
-    combined with OR semantics so movies matching any
-    selected preferred genre can be returned.
+    Industry and language preferences are optional.
+    Multiple selected languages are fetched separately
+    and merged without duplicate TMDB IDs.
     """
 
     if not genres:
         return []
 
-    # Convert genre names to TMDB genre IDs.
+    industries = industries or []
+    languages = languages or []
+
     genre_ids = [
         str(genre_id)
         for genre_id, genre_name in TMDB_GENRES.items()
@@ -447,58 +471,108 @@ def discover_tmdb_movies_by_genres(
     if not genre_ids:
         return []
 
-    data = _tmdb_request(
-        "discover/movie",
-        {
+    # Languages implied by selected industries.
+    selected_languages = set(languages)
+
+    for industry in industries:
+        selected_languages.update(
+            INDUSTRY_LANGUAGE_MAP.get(industry, [])
+        )
+
+    selected_countries = {
+        country
+        for industry in industries
+        for country in INDUSTRY_COUNTRY_MAP.get(
+            industry, []
+        )
+    }
+
+    # If no language preference is active, preserve
+    # the original single-request behavior.
+    languages_to_fetch = (
+        sorted(selected_languages)
+        if selected_languages
+        else [None]
+    )
+
+    movies_by_id = {}
+
+    for language in languages_to_fetch:
+        params = {
             "with_genres": "|".join(genre_ids),
             "sort_by": "popularity.desc",
             "include_adult": "false",
             "vote_count.gte": 50,
             "page": max(1, page),
-        },
-    )
+        }
 
-    if not data:
-        return []
+        if language:
+            params["with_original_language"] = language
 
-    movies = []
+        if selected_countries:
+            params["with_origin_country"] = "|".join(
+                sorted(selected_countries)
+            )
 
-    for movie in data.get("results", []):
-        tmdb_id = movie.get("id")
+        data = _tmdb_request(
+            "discover/movie",
+            params,
+        )
 
-        if not tmdb_id:
+        if not data:
             continue
 
-        poster_path = movie.get("poster_path")
+        for movie in data.get("results", []):
+            tmdb_id = movie.get("id")
 
-        genre_names = [
-            TMDB_GENRES[genre_id]
-            for genre_id in movie.get("genre_ids", [])
-            if genre_id in TMDB_GENRES
-        ]
+            if not tmdb_id:
+                continue
 
-        release_date = movie.get("release_date") or ""
-        title = movie.get("title") or "Unknown"
+            original_language = movie.get(
+                "original_language", ""
+            )
 
-        if release_date:
-            title = f"{title} ({release_date[:4]})"
+            # Verify language locally as well.
+            if (
+                selected_languages
+                and original_language not in selected_languages
+            ):
+                continue
 
-        movies.append({
-            "movie_id": tmdb_id,
-            "source": "tmdb",
-            "source_id": str(tmdb_id),
-            "tmdb_id": tmdb_id,
-            "movie_key": f"tmdb:{tmdb_id}",
-            "title": title,
-            "genres": "|".join(genre_names),
-            "overview": movie.get("overview"),
-            "release_date": release_date,
-            "rating": movie.get("vote_average"),
-            "poster_url": (
-                f"{TMDB_IMAGE_BASE_URL}{poster_path}"
-                if poster_path
-                else None
-            ),
-        })
+            poster_path = movie.get("poster_path")
 
-    return movies
+            genre_names = [
+                TMDB_GENRES[genre_id]
+                for genre_id in movie.get("genre_ids", [])
+                if genre_id in TMDB_GENRES
+            ]
+
+            release_date = movie.get("release_date") or ""
+            title = movie.get("title") or "Unknown"
+
+            if release_date:
+                title = f"{title} ({release_date[:4]})"
+
+            movies_by_id[tmdb_id] = {
+                "movie_id": tmdb_id,
+                "source": "tmdb",
+                "source_id": str(tmdb_id),
+                "tmdb_id": tmdb_id,
+                "movie_key": f"tmdb:{tmdb_id}",
+                "title": title,
+                "genres": "|".join(genre_names),
+                "overview": movie.get("overview"),
+                "release_date": release_date,
+                "rating": movie.get("vote_average"),
+                "original_language": original_language,
+                "origin_country": movie.get(
+                    "origin_country", []
+                ),
+                "poster_url": (
+                    f"{TMDB_IMAGE_BASE_URL}{poster_path}"
+                    if poster_path
+                    else None
+                ),
+            }
+
+    return list(movies_by_id.values())

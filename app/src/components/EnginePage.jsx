@@ -30,30 +30,42 @@ function EnginePage() {
           </div>
         </div>
 
+        {/* Animated CineMatch Solar System */}
         <div className="engine-hero-visual">
           <div className="engine-visual-glow" />
 
+          {/* Orbit paths */}
           <div className="engine-visual-orbit orbit-large" />
           <div className="engine-visual-orbit orbit-small" />
 
+          {/* CineMatch central planet */}
           <div className="engine-visual-center">
             <span className="engine-logo-letter">C</span>
             <span>CINEMATCH</span>
           </div>
 
-          <div className="engine-floating-node node-bpr">
-            <span className="node-dot" />
-            BPR
+          {/* BPR orbit */}
+          <div className="engine-planet-orbit orbit-bpr">
+            <div className="engine-floating-node node-bpr">
+              <span className="node-dot" />
+              BPR
+            </div>
           </div>
 
-          <div className="engine-floating-node node-faiss">
-            <span className="node-dot" />
-            FAISS
+          {/* FAISS orbit */}
+          <div className="engine-planet-orbit orbit-faiss">
+            <div className="engine-floating-node node-faiss">
+              <span className="node-dot" />
+              FAISS
+            </div>
           </div>
 
-          <div className="engine-floating-node node-lightgbm">
-            <span className="node-dot" />
-            LightGBM
+          {/* LightGBM orbit */}
+          <div className="engine-planet-orbit orbit-lightgbm">
+            <div className="engine-floating-node node-lightgbm">
+              <span className="node-dot" />
+              LightGBM
+            </div>
           </div>
         </div>
       </section>
@@ -76,6 +88,7 @@ function EnginePage() {
         </div>
 
         <div className="engine-pipeline">
+          {/* Stage 1: Retrieval */}
           <article className="engine-stage-card">
             <div className="engine-card-top">
               <span className="engine-stage-number">01</span>
@@ -124,6 +137,7 @@ function EnginePage() {
             </div>
           </article>
 
+          {/* Pipeline connector */}
           <div className="engine-pipeline-connector">
             <span className="engine-connector-line" />
             <span className="engine-connector-arrow">→</span>
@@ -132,6 +146,7 @@ function EnginePage() {
             </span>
           </div>
 
+          {/* Stage 2: Ranking */}
           <article className="engine-stage-card engine-stage-card-highlight">
             <div className="engine-card-top">
               <span className="engine-stage-number">02</span>
